@@ -47,14 +47,15 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            font-size: 75px;
+            font-size: 150px;
             font-weight: 900;
-            color: rgba(220, 53, 69, 0.25);
+            color: rgba(0, 0, 0, 0.28);
             pointer-events: none;
             z-index: 10;
-            letter-spacing: 4px;
+            letter-spacing: 2px;
             text-align: center;
             width: 100%;
+            line-height: 1;
         }
 
         /* ৫টি কলামের চওড়া নিখুঁতভাবে সমান করা হয়েছে */
@@ -68,8 +69,24 @@
             font-size: 13px;
             cursor: pointer;
         }
+
         .column:last-child {
             border-right: none;
+        }
+        .col-saved-name {
+            background: #e0f2fe;
+            color: #0047ab;
+            border-bottom: 1px solid #93c5fd;
+            padding: 3px 4px;
+            text-align: center;
+            font-size: 11px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-weight: 900;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-transform: uppercase;
+            flex-shrink: 0;
         }
         
         /* কলামের ভেতরে এন্ট্রি দেখানোর স্পেস */
@@ -111,24 +128,24 @@
 
         /* পিস সাইজ */
         .entry-pics {
-            font-size: 13px;
+            font-size: 15px;
             font-weight: bold;
             color: #000000;
         }
 
         /* ওজনের ফন্ট: ফ্রেশ (নীল), ল্যাম (লাল), ম্যাগট (বেগুনি) */
         .weight-fresh {
-            font-size: 17px;
+            font-size: 20px;
             font-weight: bold;
             color: #0047ab;
         }
         .weight-lame {
-            font-size: 17px;
+            font-size: 20px;
             font-weight: bold;
             color: #dc3545;
         }
         .weight-maggot {
-            font-size: 17px;
+            font-size: 20px;
             font-weight: bold;
             color: #8b5cf6;
         }
@@ -728,51 +745,51 @@
         .pdf-columns-grid {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
-            gap: 2px;
+            grid-template-rows: auto minmax(0, 1fr) auto;
+            gap: 0;
             margin-bottom: 4px;
             border: 1px solid #94a3b8;
             background: #fff;
-            padding: 3px 2px;
+            padding: 2px;
             border-radius: 6px;
             width: 100%;
             flex: 1;
+            min-height: 0;
             overflow: hidden;
         }
         .pdf-col-box {
-            border-right: 1px solid #cbd5e1;
-            padding: 0 1px;
-            min-width: 0;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-        }
-        .pdf-col-box:nth-child(5n) {
-            border-right: none;
+            display: contents;
         }
         .pdf-col-title {
-            font-size: 9px;
-            font-weight: 800;
+            font-size: 11px;
+            font-weight: 900;
             text-align: center;
             color: #ffffff;
             background: #0f172a;
-            margin-bottom: 2px;
+            margin: 0 1px 2px 1px;
             border-radius: 2px;
-            padding: 2px 0;
+            padding: 3px 2px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
             flex-shrink: 0;
         }
         .pdf-col-entries-list {
-            flex: 1;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
+            justify-content: flex-start;
+            border-right: 1px solid #cbd5e1;
+            padding: 0 1px;
+            overflow-y: auto;
+            min-height: 0;
+        }
+        .pdf-col-entries-list:last-of-type {
+            border-right: none;
         }
         .pdf-entry-row {
-            font-size: 10px;
+            font-size: 13px;
             text-align: center;
-            padding: 1px 0;
+            padding: 2px 0;
             border-bottom: 1px dashed #e2e8f0;
             font-family: Impact, sans-serif;
             letter-spacing: 0.2px;
@@ -780,15 +797,15 @@
             display: flex;
             justify-content: center;
             align-items: baseline;
-            gap: 1px;
+            gap: 2px;
         }
         .pdf-summary-box {
             background: #f1f3f5;
             border: 1px solid #94a3b8;
             border-radius: 6px;
             padding: 5px 8px;
-            font-size: 10px;
-            font-weight: bold;
+            font-size: 12px;
+            font-weight: 800;
             flex-shrink: 0;
         }
         .pdf-summary-line {
@@ -804,6 +821,8 @@
     <div class="columns-container" id="columnsContainer">
         <div class="floating-live-display" id="floatingDisplay"></div>
     </div>
+    <!-- Merged/Individual Column Totals Footer Bar -->
+    <div id="columnsFooterBar" style="display: flex; width: 100%; background: #f1f3f5; border-top: 1px solid #dee2e6; flex-shrink: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;"></div>
 
     <!-- Dual Summary Bar -->
     <div class="dual-summary-container">
@@ -831,12 +850,10 @@
         <span>AVG-0.000</span>
     </div>
 
-    <!-- Mode & Type Buttons Row (PICS, F, L, M) -->
+    <!-- Mode & Quality Selector Row -->
     <div class="mode-row">
         <button class="mode-btn active" id="btnModeManual" onclick="openManualModal()"><span id="manualLabel">PICS (10)</span></button>
-        <button class="mode-btn active-type-f" id="btnTypeF" onclick="setBirdType('F')">F</button>
-        <button class="mode-btn" id="btnTypeL" onclick="setBirdType('L')">L</button>
-        <button class="mode-btn" id="btnTypeM" onclick="setBirdType('M')">M</button>
+        <button class="mode-btn active-type-f" id="btnSelectQuality" onclick="openQualityModal()"><span id="qualityLabel">SELECT QUALITY (F)</span></button>
     </div>
 
     <!-- Calculator Keypad Section -->
@@ -867,6 +884,33 @@
             <div class="modal-title">SELECT PICS (1 TO 15)</div>
             <div class="modal-grid" id="modalGrid"></div>
             <button class="modal-close-btn" onclick="closeManualModal()">CANCEL</button>
+        </div>
+    </div>
+
+    <!-- Quality Selection Popup Modal -->
+    <div class="modal-overlay" id="qualityModal">
+        <div class="modal-content">
+            <div class="modal-title">SELECT QUALITY</div>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px;">
+                <button type="button" class="modal-num-btn" style="background: #0047ab; color: #ffffff; border-color: #003380;" onclick="chooseQualityFromPopup('F')">FRESH (F)</button>
+                <button type="button" class="modal-num-btn" style="background: #dc3545; color: #ffffff; border-color: #b02a37;" onclick="chooseQualityFromPopup('L')">LAME (L)</button>
+                <button type="button" class="modal-num-btn" style="background: #8b5cf6; color: #ffffff; border-color: #7c3aed;" onclick="chooseQualityFromPopup('M')">MAGGOT (M)</button>
+            </div>
+            <button type="button" class="modal-close-btn" onclick="closeQualityModal()">CANCEL</button>
+        </div>
+    </div>
+
+    <!-- Column Trader Name Popup Modal -->
+    <div class="modal-overlay" id="colTraderModal">
+        <div class="modal-content">
+            <div class="modal-title" id="colTraderModalTitle">COL TRADER NAME</div>
+            <div style="margin-bottom: 12px;">
+                <input type="text" id="colTraderInput" placeholder="ENTER TRADER NAME" oninput="this.value = this.value.toUpperCase()" style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: bold; color: #0f172a; text-transform: uppercase; outline: none;">
+            </div>
+            <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+                <button type="button" class="fs-primary-btn" style="padding: 10px; font-size: 13px;" onclick="saveColumnTraderName()">SAVE</button>
+                <button type="button" class="fs-secondary-btn" style="padding: 10px; font-size: 13px;" onclick="closeColTraderModal()">CANCEL</button>
+            </div>
         </div>
     </div>
 
@@ -946,9 +990,10 @@
                     <label>DISPATCH TIME</label>
                     <input type="text" id="dispatchTime" readonly placeholder="AUTO SET ON LAST ENTRY">
                 </div>
-                <div class="fs-btn-row">
-                    <button class="fs-primary-btn" onclick="saveSellerDetails()">SAVE</button>
-                    <button class="fs-secondary-btn" onclick="closeSellerFullscreen()">CANCEL</button>
+                <div class="fs-btn-row" style="flex-wrap: wrap;">
+                    <button type="button" class="fs-primary-btn" onclick="saveSellerDetails()">SAVE</button>
+                    <button type="button" class="fs-secondary-btn" onclick="closeSellerFullscreen()">CANCEL</button>
+                    <button type="button" class="fs-primary-btn" style="background: #dc3545; flex-basis: 100%; margin-top: 4px;" onclick="clearSellerDetails()">CLEAR DETAILS</button>
                 </div>
             </div>
         </div>
@@ -1001,7 +1046,16 @@
         </div>
         <div class="fs-body">
             <div class="fs-content-box" style="max-width: 440px; gap: 15px;">
-                <div style="font-size: 14px; font-weight: bold; color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">DATA BACKUP & RESTORE</div>
+                <div style="font-size: 14px; font-weight: bold; color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">DEFAULT PICS SETTING</div>
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                    <label style="font-size: 11px; font-weight: 700; color: #64748b;">DEFAULT PICS (1 TO 15)</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="number" id="defaultPicsInput" min="1" max="15" placeholder="10" style="flex: 1; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; font-weight: bold; color: #0f172a; background: #f8fafc; outline: none;">
+                        <button type="button" class="fs-primary-btn" style="flex: 0 0 auto; padding: 10px 18px;" onclick="saveDefaultPicsSetting()">SAVE PICS</button>
+                    </div>
+                </div>
+
+                <div style="font-size: 14px; font-weight: bold; color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 4px;">DATA BACKUP & RESTORE</div>
                 
                 <div style="display: flex; flex-direction: column; gap: 6px;">
                     <label style="font-size: 11px; font-weight: 700; color: #64748b;">BACKUP TO TXT FILE</label>
@@ -1061,9 +1115,13 @@
 
     <script>
         let activeCol = 0;
-        let columnsData = JSON.parse(localStorage.getItem('current_columns_data') || '[[]]'); 
+        let columnsData = JSON.parse(localStorage.getItem('current_columns_data') || '[[]]');
+        let columnTraders = JSON.parse(localStorage.getItem('column_traders_data') || '["","","","",""]');
+        let editingTraderColIdx = null; 
         let currentInput = "";
-        let selectedPics = 10; 
+        let defaultPics = parseInt(localStorage.getItem('default_pics_setting') || '10', 10);
+        if (isNaN(defaultPics) || defaultPics < 1 || defaultPics > 15) defaultPics = 10;
+        let selectedPics = defaultPics; 
         let birdType = 'F';    
 
         let targetColIdx = null;
@@ -1075,7 +1133,17 @@
         let isSelectionMode = false;
         let selectedHistoryIndexes = new Set();
 
-        let todayFormatted = new Date().toISOString().split('T')[0];
+        function getLocalTodayString() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        let todayFormatted = getLocalTodayString();
+        let lastTrackedSystemDate = localStorage.getItem('last_tracked_system_date') || todayFormatted;
+        localStorage.setItem('last_tracked_system_date', todayFormatted);
 
         let sellerInfo = JSON.parse(localStorage.getItem('seller_info') || JSON.stringify({
             date: todayFormatted,
@@ -1086,6 +1154,32 @@
             loadingTime: "",
             dispatchTime: ""
         }));
+
+        function syncSellerDateOnMidnight() {
+            const currentLocalDate = getLocalTodayString();
+            todayFormatted = currentLocalDate;
+            if (currentLocalDate !== lastTrackedSystemDate) {
+                lastTrackedSystemDate = currentLocalDate;
+                localStorage.setItem('last_tracked_system_date', currentLocalDate);
+                sellerInfo.date = currentLocalDate;
+                localStorage.setItem('seller_info', JSON.stringify(sellerInfo));
+                const dateInputEl = document.getElementById('sellerDateInput');
+                if (dateInputEl) {
+                    dateInputEl.value = currentLocalDate;
+                }
+            }
+        }
+
+        if (sellerInfo.date !== todayFormatted) {
+            sellerInfo.date = todayFormatted;
+            localStorage.setItem('seller_info', JSON.stringify(sellerInfo));
+        }
+
+        setInterval(syncSellerDateOnMidnight, 5000);
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) syncSellerDateOnMidnight();
+        });
+        window.addEventListener('focus', syncSellerDateOnMidnight);
 
         function saveCurrentData() {
             localStorage.setItem('current_columns_data', JSON.stringify(columnsData));
@@ -1151,8 +1245,9 @@
         }
 
         function openSellerFullscreen() {
+            syncSellerDateOnMidnight();
             previousFullscreenPage = 'menu';
-            document.getElementById('sellerDateInput').value = sellerInfo.date || todayFormatted;
+            document.getElementById('sellerDateInput').value = sellerInfo.date || getLocalTodayString();
             document.getElementById('traderName').value = sellerInfo.traderName;
             document.getElementById('farmerName').value = sellerInfo.farmerName;
             document.getElementById('sellerAddress').value = sellerInfo.address || "";
@@ -1171,7 +1266,24 @@
 
         function openSettingsFullscreen() {
             previousFullscreenPage = 'menu';
+            const inp = document.getElementById('defaultPicsInput');
+            if (inp) inp.value = defaultPics;
             document.getElementById('settingsFullscreenPage').style.display = 'flex';
+        }
+
+        function saveDefaultPicsSetting() {
+            const inp = document.getElementById('defaultPicsInput');
+            let val = parseInt(inp.value, 10);
+            if (isNaN(val) || val < 1 || val > 15) {
+                showCustomAlert("INVALID PICS", "PLEASE ENTER A NUMBER BETWEEN 1 AND 15!");
+                return;
+            }
+            defaultPics = val;
+            selectedPics = val;
+            localStorage.setItem('default_pics_setting', String(defaultPics));
+            const lbl = document.getElementById('manualLabel');
+            if (lbl) lbl.innerText = `PICS (${defaultPics})`;
+            showCustomAlert("SAVED", `DEFAULT PICS SET TO ${defaultPics}!`);
         }
 
         function closeSettingsFullscreen() {
@@ -1366,7 +1478,8 @@
                         sellerInfo = backupObj.seller_info;
                         localStorage.setItem('seller_info', JSON.stringify(sellerInfo));
                     }
-                    renderColumns();
+                    document.getElementById('manualLabel').innerText = `PICS (${defaultPics})`;
+        renderColumns();
                     showCustomAlert("SUCCESS", "DATA RESTORED SUCCESSFULLY FROM TXT FILE!");
                 } catch (err) {
                     showCustomAlert("ERROR", "INVALID OR CORRUPTED BACKUP FILE!");
@@ -1382,6 +1495,7 @@
             } else if (optionName === 'Settings') {
                 openSettingsFullscreen();
             } else if (optionName === 'Save DC') {
+                syncSellerDateOnMidnight();
                 let hasEntries = false;
                 columnsData.forEach(col => { if (col.length > 0) hasEntries = true; });
 
@@ -1398,26 +1512,54 @@
                     return;
                 }
 
+                const getDataSignature = function(cols) {
+                    let totalPics = 0;
+                    let totalKata = 0;
+                    let normalizedCols = [];
+                    for (let c = 0; c < 5; c++) {
+                        let colArr = (cols && cols[c]) ? cols[c] : [];
+                        let normItems = colArr.map(e => {
+                            let p = parseInt(e.pics, 10) || 0;
+                            let w = parseFloat(e.weight || 0).toFixed(1);
+                            let t = e.type || 'F';
+                            totalPics += p;
+                            totalKata += 1;
+                            return `${p}:${w}:${t}`;
+                        });
+                        normalizedCols.push(normItems);
+                    }
+                    return JSON.stringify({
+                        totalPics,
+                        totalKata,
+                        cols: normalizedCols
+                    });
+                };
+
+                const currentSignature = getDataSignature(columnsData);
+
+                let exactDuplicate = dcHistory.some(item =>
+                    (item.seller.farmerName || "").trim().toLowerCase() === fName.toLowerCase() &&
+                    (item.seller.traderName || "").trim().toLowerCase() === tName.toLowerCase() &&
+                    (item.seller.date || "") === (sellerInfo.date || "") &&
+                    getDataSignature(item.data) === currentSignature
+                );
+
+                if (exactDuplicate) {
+                    showCustomAlert("ALREADY EXISTS", "THIS DC RECORD WITH SAME TRADER, FARMER, PICS & KATA ALREADY EXISTS!");
+                    return;
+                }
+
                 let recordToSave = {
                     seller: { ...sellerInfo },
                     data: JSON.parse(JSON.stringify(columnsData)),
+                    columnTraders: JSON.parse(JSON.stringify(columnTraders)),
                     savedAt: new Date().toLocaleString()
                 };
 
-                let existingIndex = dcHistory.findIndex(item => 
-                    item.seller.farmerName.toLowerCase() === fName.toLowerCase() && 
-                    item.seller.traderName.toLowerCase() === tName.toLowerCase() &&
-                    item.seller.date === sellerInfo.date
-                );
-
-                if (existingIndex !== -1) {
-                    dcHistory[existingIndex] = recordToSave;
-                } else {
-                    dcHistory.push(recordToSave);
-                }
+                dcHistory.push(recordToSave);
 
                 localStorage.setItem('dc_history', JSON.stringify(dcHistory));
-                showCustomAlert("SUCCESS", "DC RECORD UPDATED & SAVED SUCCESSFULLY!");
+                showCustomAlert("SUCCESS", "NEW DC RECORD SAVED SUCCESSFULLY!");
 
                 generateA4PdfFullscreen(recordToSave, 'menu');
 
@@ -1425,50 +1567,29 @@
                 let hasEntries = false;
                 columnsData.forEach(col => { if (col.length > 0) hasEntries = true; });
 
-                let hasSellerInfo = sellerInfo.traderName.trim() || sellerInfo.farmerName.trim() || sellerInfo.carNumber.trim() || sellerInfo.address.trim();
-
-                if (hasEntries || hasSellerInfo) {
-                    showCustomAlert(
-                        "WARNING", 
-                        "DO YOU WANT TO START A NEW DC? CURRENT ENTRIES AND DETAILS WILL BE RESET.", 
-                        true, 
-                        function() {
-                            columnsData = [[]];
-                            activeCol = 0;
-                            currentInput = "";
-                            sellerInfo = {
-                                date: new Date().toISOString().split('T')[0],
-                                traderName: "",
-                                farmerName: "",
-                                address: "",
-                                carNumber: "",
-                                loadingTime: "",
-                                dispatchTime: ""
-                            };
-                            localStorage.removeItem('seller_info');
-                            localStorage.removeItem('current_columns_data');
-                            renderColumns();
-                            clearInput();
-                            showCustomAlert("STARTED", "NEW DC SESSION STARTED SUCCESSFULLY!");
-                        }
-                    );
-                } else {
+                const resetSessionKeepSavedSeller = function(showStartedAlert) {
                     columnsData = [[]];
                     activeCol = 0;
                     currentInput = "";
-                    sellerInfo = {
-                        date: new Date().toISOString().split('T')[0],
-                        traderName: "",
-                        farmerName: "",
-                        address: "",
-                        carNumber: "",
-                        loadingTime: "",
-                        dispatchTime: ""
-                    };
-                    localStorage.removeItem('seller_info');
                     localStorage.removeItem('current_columns_data');
                     renderColumns();
                     clearInput();
+                    if (showStartedAlert) {
+                        showCustomAlert("STARTED", "NEW DC SESSION STARTED SUCCESSFULLY!");
+                    }
+                };
+
+                if (hasEntries) {
+                    showCustomAlert(
+                        "WARNING", 
+                        "DO YOU WANT TO START A NEW DC? CURRENT ENTRIES WILL BE RESET (SAVED SELL DETAILS WILL REMAIN).", 
+                        true, 
+                        function() {
+                            resetSessionKeepSavedSeller(true);
+                        }
+                    );
+                } else {
+                    resetSessionKeepSavedSeller(false);
                 }
             } else if (optionName === 'History') {
                 openHistoryFullscreen();
@@ -1477,9 +1598,34 @@
             }
         }
 
+        function buildColumnFooterGroups(colP, colW, tradersArr) {
+            const groups = [];
+            let i = 0;
+            while (i < 5) {
+                const nm = ((tradersArr && tradersArr[i]) ? tradersArr[i] : '').trim().toUpperCase();
+                if (nm) {
+                    let span = 1;
+                    let sumP = colP[i];
+                    let sumW = colW[i];
+                    while (i + span < 5 && !((tradersArr && tradersArr[i + span]) ? tradersArr[i + span] : '').trim()) {
+                        sumP += colP[i + span];
+                        sumW += colW[i + span];
+                        span++;
+                    }
+                    groups.push({ startCol: i, span: span, name: nm, p: sumP, w: sumW });
+                    i += span;
+                } else {
+                    groups.push({ startCol: i, span: 1, name: '', p: colP[i], w: colW[i] });
+                    i += 1;
+                }
+            }
+            return groups;
+        }
+
         function computeRecordMetrics(record) {
             const s = record.seller || {};
             const data = record.data || [];
+            const recTraders = (record && Array.isArray(record.columnTraders)) ? record.columnTraders : columnTraders;
 
             let freshTotW = 0, freshTotP = 0;
             let lameTotW = 0, lameTotP = 0;
@@ -1514,11 +1660,14 @@
                 });
             }
 
+            const footerGroups = buildColumnFooterGroups(colP, colW, recTraders);
+
             return {
                 s,
                 data,
                 colP,
                 colW,
+                footerGroups,
                 freshTotP,
                 freshTotW,
                 freshAvg: freshTotP > 0 ? (freshTotW / freshTotP).toFixed(3) : '0.000',
@@ -1539,38 +1688,39 @@
             currentViewingRecord = record;
             const m = computeRecordMetrics(record);
             const { s, data } = m;
+            const recColTraders = (record && Array.isArray(record.columnTraders)) ? record.columnTraders : columnTraders;
 
             document.getElementById('pdfModalTitle').innerText = `${s.farmerName || 'DC'} - ${s.traderName || 'STATEMENT'}`;
 
-            let columnsHtml = '';
+            let headersHtml = '';
+            let listsHtml = '';
             for (let i = 0; i < 5; i++) {
                 let col = data[i] || [];
+                let cName = ((recColTraders && recColTraders[i]) ? recColTraders[i] : '').trim().toUpperCase();
+                let headerTitle = cName ? cName : `COL ${i + 1}`;
+                headersHtml += `<div class="pdf-col-title" title="${headerTitle}">${headerTitle}</div>`;
+
                 let entriesRows = '';
-                
-                for (let r = 0; r < 20; r++) {
+                for (let r = 0; r < col.length; r++) {
                     let e = col[r];
                     if (e) {
                         let p = e.pics;
                         let t = e.type || 'F';
                         let wClass = t === 'F' ? 'weight-fresh' : (t === 'L' ? 'weight-lame' : 'weight-maggot');
-                        entriesRows += `<div class="pdf-entry-row"><span style="font-size:9px; font-weight:bold; color:#000;">${p}</span>-<span class="${wClass}" style="font-size:11px;">${e.weight}</span></div>`;
-                    } else {
-                        entriesRows += `<div class="pdf-entry-row" style="color:transparent;">-</div>`;
+                        entriesRows += `<div class="pdf-entry-row"><span style="font-size:12px; font-weight:800; color:#000;">${p}</span>-<span class="${wClass}" style="font-size:14px;">${e.weight}</span></div>`;
                     }
                 }
-
-                columnsHtml += `
-                    <div class="pdf-col-box">
-                        <div class="pdf-col-title">COL ${i + 1}</div>
-                        <div class="pdf-col-entries-list">
-                            ${entriesRows}
-                        </div>
-                        <div style="margin-top: 2px; font-size:9px; font-weight:bold; text-align:center; border-top:1px solid #cbd5e1; padding-top:2px; color:#334155; flex-shrink:0; background:#f8fafc;">
-                            P:${m.colP[i]} W:${m.colW[i].toFixed(1)}
-                        </div>
-                    </div>
-                `;
+                listsHtml += `<div class="pdf-col-entries-list">${entriesRows}</div>`;
             }
+
+            let columnsHtml = headersHtml + listsHtml;
+
+            let previewTotalsBarHtml = m.footerGroups.map((g, idx) => {
+                const borderStyle = idx < m.footerGroups.length - 1 ? 'border-right: 1px solid #cbd5e1;' : '';
+                const bgStyle = g.span > 1 ? 'background: #e0f2fe; color: #0047ab;' : 'background: #f8fafc; color: #334155;';
+                const prefix = g.span > 1 && g.name ? `${g.name}: ` : '';
+                return `<div style="grid-column: span ${g.span}; font-size:11px; font-weight:900; text-align:center; border-top:1px solid #cbd5e1; padding:3px 2px; ${borderStyle} ${bgStyle}">${prefix}P:${g.p} W:${g.w.toFixed(1)}</div>`;
+            }).join('');
 
             let pdfHtml = `
                 <div class="pdf-doc-header">
@@ -1588,6 +1738,7 @@
 
                 <div class="pdf-columns-grid">
                     ${columnsHtml}
+                    ${previewTotalsBarHtml}
                 </div>
 
                 <div class="pdf-summary-box">
@@ -1643,9 +1794,12 @@
             const topY = 736;
             const rowH = 22;
 
+            const rawColTraders = (record && Array.isArray(record.columnTraders)) ? record.columnTraders : columnTraders;
             for (let c = 0; c < 5; c++) {
+                const rawNm = ((rawColTraders && rawColTraders[c]) ? rawColTraders[c] : '').trim().toUpperCase();
+                const labelTxt = rawNm ? rawNm : ("COL " + (c + 1));
                 ops.push("0.5 w " + colX[c] + " " + (topY - 14) + " " + colWBox + " 14 re S");
-                ops.push("BT /F2 8 Tf " + (colX[c] + 34) + " " + (topY - 10) + " Td (COL " + (c + 1) + ") Tj ET");
+                ops.push("BT /F2 8 Tf " + (colX[c] + 10) + " " + (topY - 10) + " Td (" + escapePdfText(labelTxt) + ") Tj ET");
             }
 
             for (let r = 0; r < 20; r++) {
@@ -1660,10 +1814,13 @@
             }
 
             let totY = topY - 14 - (21 * rowH);
-            for (let c = 0; c < 5; c++) {
-                ops.push("0.5 w " + colX[c] + " " + totY + " " + colWBox + " 16 re S");
-                ops.push("BT /F2 7.5 Tf " + (colX[c] + 8) + " " + (totY + 5) + " Td (P:" + colP[c] + " W:" + colW[c].toFixed(1) + ") Tj ET");
-            }
+            m.footerGroups.forEach(g => {
+                const boxX = colX[g.startCol];
+                const boxW = colWBox * g.span;
+                const prefix = g.span > 1 && g.name ? (g.name + " ") : "";
+                ops.push("0.5 w " + boxX + " " + totY + " " + boxW + " 16 re S");
+                ops.push("BT /F2 7.5 Tf " + (boxX + 6) + " " + (totY + 5) + " Td (" + escapePdfText(prefix + "P:" + g.p + " W:" + g.w.toFixed(1)) + ") Tj ET");
+            });
 
             let sumY = totY - 18;
             ops.push("BT /F2 9 Tf 40 " + sumY + " Td (FRESH [PIC: " + m.freshTotP + "]  WT: " + m.freshTotW.toFixed(1) + " KG  AVG: " + m.freshAvg + " KG) Tj ET");
@@ -1730,7 +1887,11 @@
                     doc.setLineWidth(0.5);
                     doc.line(14, 34, 196, 34);
 
-                    const head = [["COL 1", "COL 2", "COL 3", "COL 4", "COL 5"]];
+                    const pdfColTraders = (record && Array.isArray(record.columnTraders)) ? record.columnTraders : columnTraders;
+                    const head = [[0, 1, 2, 3, 4].map(idx => {
+                        const nm = ((pdfColTraders && pdfColTraders[idx]) ? pdfColTraders[idx] : '').trim().toUpperCase();
+                        return nm ? nm : `COL ${idx + 1}`;
+                    })];
                     const body = [];
                     const entryTypesGrid = Array.from({ length: 20 }, () => Array(5).fill('F'));
 
@@ -1748,10 +1909,19 @@
                         body.push(rowCells);
                     }
 
-                    let colTotalsRow = [];
-                    for (let c = 0; c < 5; c++) {
-                        colTotalsRow.push(`P:${colP[c]} W:${colW[c].toFixed(1)}`);
-                    }
+                    let colTotalsRow = m.footerGroups.map(g => {
+                        const prefix = g.span > 1 && g.name ? `${g.name} - ` : '';
+                        return {
+                            content: `${prefix}P:${g.p} W:${g.w.toFixed(1)}`,
+                            colSpan: g.span,
+                            styles: {
+                                halign: 'center',
+                                fontStyle: 'bold',
+                                fillColor: g.span > 1 ? [224, 242, 254] : [241, 245, 249],
+                                textColor: g.span > 1 ? [0, 71, 171] : [30, 41, 59]
+                            }
+                        };
+                    });
                     body.push(colTotalsRow);
 
                     doc.autoTable({
@@ -1863,6 +2033,7 @@
         function openOrShareVectorPdf() {
             const rec = currentViewingRecord || {
                 seller: { ...sellerInfo },
+                columnTraders: JSON.parse(JSON.stringify(columnTraders)),
                 data: JSON.parse(JSON.stringify(columnsData))
             };
             const fileName = getPdfFileName(rec);
@@ -1878,22 +2049,21 @@
                                 fileEntry.createWriter(function(fileWriter) {
                                     fileWriter.onwriteend = function() {
                                         const nativeUrl = fileEntry.toURL();
-                                        if (window.plugins && window.plugins.socialsharing && window.plugins.socialsharing.shareViaWhatsApp) {
-                                            window.plugins.socialsharing.shareViaWhatsApp(
+                                        if (window.plugins && window.plugins.socialsharing && window.plugins.socialsharing.share) {
+                                            window.plugins.socialsharing.share(
+                                                fileName,
                                                 fileName,
                                                 nativeUrl,
                                                 null,
                                                 function() {},
                                                 function() {
-                                                    if (window.plugins.socialsharing.share) {
-                                                        window.plugins.socialsharing.share(fileName, fileName, nativeUrl, null);
-                                                    } else {
-                                                        sharePdfFileDirectlyToWhatsApp(pdfBlob, fileName);
-                                                    }
+                                                    sharePdfFileDirectlyToWhatsApp(pdfBlob, fileName);
                                                 }
                                             );
-                                        } else if (window.plugins && window.plugins.socialsharing && window.plugins.socialsharing.share) {
-                                            window.plugins.socialsharing.share(fileName, fileName, nativeUrl, null);
+                                        } else if (cordova && cordova.plugins && cordova.plugins.fileOpener2 && cordova.plugins.fileOpener2.open) {
+                                            cordova.plugins.fileOpener2.open(nativeUrl, 'application/pdf', {
+                                                error: function() { sharePdfFileDirectlyToWhatsApp(pdfBlob, fileName); }
+                                            });
                                         } else {
                                             sharePdfFileDirectlyToWhatsApp(pdfBlob, fileName);
                                         }
@@ -1915,10 +2085,10 @@
                     }
                 }
 
-                // If Cordova file system isn't exposed, try base64 via SocialSharing if present
-                if (window.plugins && window.plugins.socialsharing && window.plugins.socialsharing.shareViaWhatsApp) {
+                if (window.plugins && window.plugins.socialsharing && window.plugins.socialsharing.share) {
                     blobToDataUrl(pdfBlob, function(dataUrl) {
-                        window.plugins.socialsharing.shareViaWhatsApp(
+                        window.plugins.socialsharing.share(
+                            fileName,
                             fileName,
                             dataUrl,
                             null,
@@ -2093,6 +2263,29 @@
             document.body.removeChild(textArea);
         }
 
+        function clearSellerDetails() {
+            const currentToday = getLocalTodayString();
+            document.getElementById('sellerDateInput').value = currentToday;
+            document.getElementById('traderName').value = "";
+            document.getElementById('farmerName').value = "";
+            document.getElementById('sellerAddress').value = "";
+            document.getElementById('carNumber').value = "";
+            document.getElementById('loadingTime').value = "";
+            document.getElementById('dispatchTime').value = "";
+
+            sellerInfo = {
+                date: currentToday,
+                traderName: "",
+                farmerName: "",
+                address: "",
+                carNumber: "",
+                loadingTime: "",
+                dispatchTime: ""
+            };
+            localStorage.setItem('seller_info', JSON.stringify(sellerInfo));
+            document.getElementById('traderName').focus();
+        }
+
         function saveSellerDetails() {
             sellerInfo.date = document.getElementById('sellerDateInput').value || todayFormatted;
             sellerInfo.traderName = document.getElementById('traderName').value.toUpperCase();
@@ -2104,19 +2297,33 @@
             closeSellerFullscreen();
         }
 
-        function setBirdType(type) {
+        function openQualityModal() {
+            document.getElementById('qualityModal').style.display = 'flex';
+        }
+
+        function closeQualityModal() {
+            document.getElementById('qualityModal').style.display = 'none';
+        }
+
+        function chooseQualityFromPopup(type) {
             birdType = type;
-            document.getElementById('btnTypeF').classList.remove('active-type-f');
-            document.getElementById('btnTypeL').classList.remove('active-type-l');
-            document.getElementById('btnTypeM').classList.remove('active-type-m');
+            const qBtn = document.getElementById('btnSelectQuality');
+            const qLabel = document.getElementById('qualityLabel');
+
+            qBtn.classList.remove('active-type-f', 'active-type-l', 'active-type-m');
 
             if (type === 'F') {
-                document.getElementById('btnTypeF').classList.add('active-type-f');
+                qBtn.classList.add('active-type-f');
+                qLabel.innerText = 'SELECT QUALITY (F)';
             } else if (type === 'L') {
-                document.getElementById('btnTypeL').classList.add('active-type-l');
+                qBtn.classList.add('active-type-l');
+                qLabel.innerText = 'SELECT QUALITY (L)';
             } else if (type === 'M') {
-                document.getElementById('btnTypeM').classList.add('active-type-m');
+                qBtn.classList.add('active-type-m');
+                qLabel.innerText = 'SELECT QUALITY (M)';
             }
+
+            closeQualityModal();
         }
 
         function openManualModal() {
@@ -2130,6 +2337,9 @@
                     selectedPics = i;
                     document.getElementById('manualLabel').innerText = `PICS (${i})`;
                     closeManualModal();
+                    if (currentInput && currentInput.trim() !== '' && currentInput.trim() !== '.') {
+                        submitEntry();
+                    }
                 };
                 grid.appendChild(btn);
             }
@@ -2141,8 +2351,23 @@
         }
 
         function appendKey(val) {
-            if (val === '.' && currentInput.includes('.')) return;
-            if (currentInput.length < 6) {
+            if (val === '.') {
+                if (currentInput.includes('.')) return;
+                if (currentInput.length === 0) return;
+                currentInput += '.';
+                document.getElementById('floatingDisplay').innerText = currentInput;
+                return;
+            }
+
+            if (currentInput.includes('.')) {
+                const parts = currentInput.split('.');
+                // Only 1 digit allowed after decimal point
+                if ((parts[1] || '').length >= 1) return;
+                currentInput += val;
+                document.getElementById('floatingDisplay').innerText = currentInput;
+            } else {
+                // Maximum 2 digits allowed before decimal point
+                if (currentInput.length >= 2) return;
                 currentInput += val;
                 document.getElementById('floatingDisplay').innerText = currentInput;
             }
@@ -2181,21 +2406,27 @@
 
             let formattedWeight = cleanInput.includes('.') ? cleanInput : cleanInput + '.0';
             
-            if (columnsData[activeCol].length >= 20) {
+            const getColMaxLimit = function(colIdx) {
+                const hasNm = Boolean(((columnTraders && columnTraders[colIdx]) || '').trim());
+                return hasNm ? 19 : 20;
+            };
+
+            let currMax = getColMaxLimit(activeCol);
+            if (columnsData[activeCol].length >= currMax) {
                 if (activeCol < 4) {
                     activeCol++;
-                    if (activeCol >= columnsData.length) {
-                        columnsData.push([]);
+                    if (!columnsData[activeCol]) {
+                        columnsData[activeCol] = [];
+                    }
+                    let nextMax = getColMaxLimit(activeCol);
+                    if (columnsData[activeCol].length >= nextMax) {
+                        showCustomAlert("LIMIT REACHED", `MAXIMUM ${nextMax} ENTRIES ALLOWED IN THIS COLUMN!`);
+                        return;
                     }
                 } else {
-                    showCustomAlert("LIMIT REACHED", "MAXIMUM 20 ENTRIES ALLOWED PER COLUMN! THIS COLUMN IS FULL.");
+                    showCustomAlert("LIMIT REACHED", `MAXIMUM ${currMax} ENTRIES ALLOWED IN THIS COLUMN!`);
                     return;
                 }
-            }
-
-            if (columnsData[activeCol].length >= 20) {
-                showCustomAlert("LIMIT REACHED", "MAXIMUM 20 ENTRIES ALLOWED PER COLUMN!");
-                return;
             }
 
             columnsData[activeCol].push({ 
@@ -2209,6 +2440,8 @@
             sellerInfo.dispatchTime = getCurrentTimeString();
             localStorage.setItem('seller_info', JSON.stringify(sellerInfo));
 
+            selectedPics = defaultPics;
+            document.getElementById('manualLabel').innerText = `PICS (${defaultPics})`;
             renderColumns();
             clearInput();
         }
@@ -2237,6 +2470,9 @@
                 if (!columnsData[i]) {
                     columnsData[i] = [];
                 }
+                if (typeof columnTraders[i] !== 'string') {
+                    columnTraders[i] = "";
+                }
 
                 let colIndex = i;
                 let colDiv = document.createElement('div');
@@ -2246,17 +2482,13 @@
                     colDiv.style.background = '#fffdf0';
                 }
 
-                let lastTap = 0;
-                colDiv.addEventListener('click', function(e) {
-                    let currentTime = new Date().getTime();
-                    let tapLength = currentTime - lastTap;
-                    if (tapLength < 300 && tapLength > 0) {
-                        activeCol = colIndex;
-                        renderColumns();
-                        e.stopPropagation();
-                    }
-                    lastTap = currentTime;
-                });
+                let savedColName = (columnTraders[i] || '').trim().toUpperCase();
+                if (savedColName) {
+                    let nameBadge = document.createElement('div');
+                    nameBadge.className = 'col-saved-name';
+                    nameBadge.innerText = savedColName;
+                    colDiv.appendChild(nameBadge);
+                }
 
                 let entriesDiv = document.createElement('div');
                 entriesDiv.className = 'column-entries';
@@ -2295,7 +2527,9 @@
                     `;
 
                     let pressTimer;
+                    let isMultiTouchGesture = false;
                     let triggerLongPress = function() {
+                        if (isMultiTouchGesture) return;
                         targetColIdx = colIndex;
                         targetEntryIdx = entryIndex;
                         let typeName = t === 'F' ? 'FRESH' : (t === 'L' ? 'LAME' : 'MAGGOT');
@@ -2304,6 +2538,8 @@
                     };
 
                     itemDiv.addEventListener('mousedown', function(e) {
+                        if (e.buttons > 1) return;
+                        isMultiTouchGesture = false;
                         pressTimer = setTimeout(triggerLongPress, 1000);
                         e.stopPropagation();
                     });
@@ -2311,11 +2547,31 @@
                     itemDiv.addEventListener('mouseleave', function() { clearTimeout(pressTimer); });
 
                     itemDiv.addEventListener('touchstart', function(e) {
+                        if (e.touches && e.touches.length > 1) {
+                            isMultiTouchGesture = true;
+                            clearTimeout(pressTimer);
+                            return;
+                        }
+                        isMultiTouchGesture = false;
                         pressTimer = setTimeout(triggerLongPress, 1000);
                         e.stopPropagation();
+                    }, { passive: true });
+                    itemDiv.addEventListener('touchend', function(e) {
+                        clearTimeout(pressTimer);
+                        if (!e.touches || e.touches.length === 0) {
+                            isMultiTouchGesture = false;
+                        }
                     });
-                    itemDiv.addEventListener('touchend', function() { clearTimeout(pressTimer); });
-                    itemDiv.addEventListener('touchmove', function() { clearTimeout(pressTimer); });
+                    itemDiv.addEventListener('touchcancel', function() {
+                        clearTimeout(pressTimer);
+                        isMultiTouchGesture = false;
+                    });
+                    itemDiv.addEventListener('touchmove', function(e) {
+                        if (e.touches && e.touches.length > 1) {
+                            isMultiTouchGesture = true;
+                        }
+                        clearTimeout(pressTimer);
+                    }, { passive: true });
 
                     entriesDiv.appendChild(itemDiv);
                 });
@@ -2331,12 +2587,29 @@
                     }, 50);
                 }
 
-                let footerDiv = document.createElement('div');
-                footerDiv.className = 'column-footer';
-                footerDiv.innerHTML = `P:${colTotalPics}<br>W:${colTotalWeight.toFixed(1)}`;
-                colDiv.appendChild(footerDiv);
-
                 container.appendChild(colDiv);
+            }
+
+            let colPList = [0, 0, 0, 0, 0];
+            let colWList = [0, 0, 0, 0, 0];
+            for (let c = 0; c < 5; c++) {
+                (columnsData[c] || []).forEach(e => {
+                    colPList[c] += parseInt(e.pics, 10) || 0;
+                    colWList[c] += parseFloat(e.weight) || 0;
+                });
+            }
+            const mainFooterGroups = buildColumnFooterGroups(colPList, colWList, columnTraders);
+            const footerBarEl = document.getElementById('columnsFooterBar');
+            if (footerBarEl) {
+                footerBarEl.innerHTML = mainFooterGroups.map((g, idx) => {
+                    const widthPct = g.span * 20;
+                    const borderStyle = idx < mainFooterGroups.length - 1 ? 'border-right: 1px solid #cbd5e1;' : '';
+                    const bgStyle = g.span > 1 ? 'background: #e0f2fe; color: #0047ab;' : 'color: #495057;';
+                    if (g.span > 1 && g.name) {
+                        return `<div style="flex: 0 0 ${widthPct}%; width: ${widthPct}%; padding: 3px 6px; display: flex; align-items: center; justify-content: center; gap: 8px; ${borderStyle} ${bgStyle}"><span style="font-size: 11px; font-weight: 900; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${g.name}</span><span style="font-size: 10px; font-weight: bold; text-align: center; line-height: 1.2; flex-shrink: 0;">P:${g.p}<br>W:${g.w.toFixed(1)}</span></div>`;
+                    }
+                    return `<div style="flex: 0 0 ${widthPct}%; width: ${widthPct}%; padding: 3px 2px; text-align: center; font-size: 10px; font-weight: bold; line-height: 1.2; ${borderStyle} ${bgStyle}">P:${g.p}<br>W:${g.w.toFixed(1)}</div>`;
+                }).join('');
             }
 
             let freshAvg = freshTotalPics > 0 ? (freshTotalWeight / freshTotalPics).toFixed(3) : '0.000';
@@ -2368,6 +2641,99 @@
                 <span>TOTAL WT-${overallTotalWeight.toFixed(1)}</span>
                 <span>AVG-${overallAvg}</span>
             `;
+        }
+
+        (function setupColumnMultiTap() {
+            const container = document.getElementById('columnsContainer');
+            let tapCount = 0;
+            let lastTapCol = -1;
+            let lastTapTime = 0;
+            let tapTimer = null;
+            let touchHandled = false;
+
+            function handleTapAtClientX(clientX) {
+                const rect = container.getBoundingClientRect();
+                const relX = clientX - rect.left;
+                if (relX < 0 || relX > rect.width) return;
+                const colIdx = Math.min(4, Math.max(0, Math.floor((relX / rect.width) * 5)));
+                const now = Date.now();
+
+                if (colIdx === lastTapCol && (now - lastTapTime) <= 650) {
+                    tapCount += 1;
+                } else {
+                    tapCount = 1;
+                    lastTapCol = colIdx;
+                }
+                lastTapTime = now;
+
+                if (tapTimer) clearTimeout(tapTimer);
+
+                if (tapCount === 2) {
+                    activeCol = colIdx;
+                    renderColumns();
+                    tapTimer = setTimeout(() => {
+                        tapCount = 0;
+                        lastTapCol = -1;
+                    }, 650);
+                } else if (tapCount >= 3) {
+                    tapCount = 0;
+                    lastTapCol = -1;
+                    activeCol = colIdx;
+                    renderColumns();
+                    openColTraderModal(colIdx);
+                } else {
+                    tapTimer = setTimeout(() => {
+                        tapCount = 0;
+                        lastTapCol = -1;
+                    }, 650);
+                }
+            }
+
+            container.addEventListener('touchstart', function(e) {
+                if (e.touches && e.touches.length > 1) {
+                    tapCount = 0;
+                    lastTapCol = -1;
+                    if (tapTimer) clearTimeout(tapTimer);
+                }
+            }, { passive: true });
+
+            container.addEventListener('touchend', function(e) {
+                if (e.changedTouches && e.changedTouches.length === 1 && (!e.touches || e.touches.length === 0)) {
+                    touchHandled = true;
+                    handleTapAtClientX(e.changedTouches[0].clientX);
+                    setTimeout(() => { touchHandled = false; }, 400);
+                }
+            }, { passive: true });
+
+            container.addEventListener('click', function(e) {
+                if (touchHandled) return;
+                handleTapAtClientX(e.clientX);
+            });
+        })();
+
+        function openColTraderModal(colIdx) {
+            editingTraderColIdx = colIdx;
+            document.getElementById('colTraderModalTitle').innerText = `COL ${colIdx + 1} - TRADER NAME`;
+            const inp = document.getElementById('colTraderInput');
+            inp.value = (columnTraders[colIdx] || '').toUpperCase();
+            document.getElementById('colTraderModal').style.display = 'flex';
+            setTimeout(() => inp.focus(), 50);
+        }
+
+        function closeColTraderModal() {
+            document.getElementById('colTraderModal').style.display = 'none';
+            editingTraderColIdx = null;
+        }
+
+        function saveColumnTraderName() {
+            if (editingTraderColIdx !== null) {
+                const inp = document.getElementById('colTraderInput');
+                const cleanName = (inp.value || '').trim().toUpperCase();
+                columnTraders[editingTraderColIdx] = cleanName;
+                localStorage.setItem('column_traders_data', JSON.stringify(columnTraders));
+                renderColumns();
+                closeColTraderModal();
+            }
         }
 
         let summaryPressTimer;
